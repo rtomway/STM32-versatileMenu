@@ -32,12 +32,15 @@ void systemSettings_lightSetPage_init()
 {
 
     // 从配置文件中读取亮度设置
-    systemConfig = ConfigStorage_GetConfig();
-    current_brightness = systemConfig->config_brightness;
-    if (current_brightness==0)
+    systemConfig = configStorage_getConfig();
+    if(systemConfig == NULL)
     {
-        current_brightness=128;
+        current_brightness = 128;
+    }else
+    {
+        current_brightness = systemConfig->config_brightness;
     }
+    
     // 根据当前亮度找到对应的步进
     for (uint8_t i = 0; i <= 10; i++)
     {
@@ -132,9 +135,12 @@ void systemSettings_lightSetPage_cancle_handler()
     }
     else
     {
-      //bright_value = current_brightness;
-      systemConfig->config_brightness = current_brightness;
-       ConfigStorage_Save();
+        if(systemConfig!= NULL)
+        {
+            systemConfig->config_brightness = current_brightness;
+            configStorage_save();
+        }
+     
        systemSettings_transPage(&systemSettings_mainPage_state);
     }
 }

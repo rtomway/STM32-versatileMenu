@@ -4,6 +4,9 @@
 #include "u8g2/u8g2.h"
 #include "myU8g2/myU8g2.h"
 #include "mainPage/mainPage.h"
+#include "systemSettingPage/systemSettingPage.h"
+#include "appAlarmPage/appAlarmPage.h"
+#include "appLightPage/appLightPage.h"
 
 #define BOX_R 1
 #define DOCK_Y 58
@@ -37,7 +40,8 @@ AppIcon menuNav_app[] =
         {"setting", 1, setting_icon_data, {0, 0, 30, 30}},
         {"light", 2, light_icon_data, {0, 0, 30, 30}},
         {"cleder", 3, cleder_icon_data, {0, 0, 30, 30}},
-        {"torch", 4, torch_icon_data, {0, 0, 30, 30}},
+        {"music",4, music_icon_data, {0, 0, 30, 30}},
+        {"bluetooth",5, blueTooth_icon_data, {0, 0, 30, 30}},
 };
 
 // 当前应用图标指针
@@ -58,7 +62,7 @@ uint8_t is_animating = 0;
 uint8_t animation_direction = 0;
 uint8_t animation_step = 0;
 
-static uint8_t dock_positions[] = {46,54,62,70,78};
+static uint8_t dock_positions[] = {46,54,62,70,78,86};
 
 /***********************************************************************************************************************
  * @author xu
@@ -160,10 +164,13 @@ void menuNavPage_confirm_handler()
     switch (menuNav_current_app->id)
     {
     case 0: // clock
-      systemState_trans_appAlarmPage(&g_current_state);
+        systemState_trans_Page(&g_appAlarmPage_state);
         break;
     case 1: // setting
-       systemState_trans_systemSettingsPage(&g_current_state);
+        systemState_trans_Page(&g_systemSettingPage_state);
+        break;
+    case 2: // light
+       systemState_trans_Page(&g_appLightPage_state);
         break;
     }
 }
@@ -175,7 +182,7 @@ void menuNavPage_confirm_handler()
  ***********************************************************************************************************************/
 void menuNavPage_cancle_handler()
 {
-    systemState_trans_mainPage(&g_current_state);
+    systemState_trans_Page(&g_mainPage_state);
 }
 
 /***********************************************************************************************************************

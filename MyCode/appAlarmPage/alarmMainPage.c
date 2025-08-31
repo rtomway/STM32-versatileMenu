@@ -4,6 +4,7 @@
 #include "u8g2/u8g2.h"
 #include "myU8g2/myU8g2.h"
 #include "menuList/menuList.h"
+#include "menuNavPage/menuNavPage.h"
 
 #define ALARM_MAIN_PAGE_FONT u8g2_font_helvB12_tr
 
@@ -69,7 +70,7 @@ void alarmMainPage_confirm_handler()
  ***********************************************************************************************************************/
 void alarmMainPage_cancle_handler()
 {
-    systemState_trans_menuNavPage(&g_current_state);
+    systemState_trans_Page(&g_menuNavPage_state);
 }
 
 /***********************************************************************************************************************

@@ -70,7 +70,6 @@ void MX_FREERTOS_Init(void);
   * @brief  The application entry point.
   * @retval int
   */
-/* uint16_t device_id = 0; */
 int main(void)
 {
 
@@ -101,6 +100,7 @@ int main(void)
   MX_RTC_Init();
   MX_SPI1_Init();
   MX_CRC_Init();
+  MX_SPI2_Init();
   /* USER CODE BEGIN 2 */
 
   /*  uint8_t recv_buf[2] = {0};

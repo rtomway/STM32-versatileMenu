@@ -19,7 +19,8 @@ typedef struct
 typedef struct
 {
     Config config;  
-    uint32_t crc;   
+    uint32_t crc;
+    uint8_t isInitSuccess;
 } ConfigStorage;
 
 // 配置管理错误码
@@ -32,11 +33,12 @@ typedef enum
     CONFIG_BUSY
 } ConfigStatus;
 
-void ConfigStorage_Init();
-Config *ConfigStorage_GetConfig(void);
-ConfigStatus ConfigStorage_Load(void);
-ConfigStatus ConfigStorage_Save(void);
+void configStorage_init();
+Config *configStorage_getConfig(void);
+ConfigStatus configStorage_load(void);
+ConfigStatus configStorage_save(void);
 
-static uint8_t W25Q64_ReadStatus(void);
+static uint8_t w25Q64_readStatus(void);
+static void W25Q64_WaitBusy(void);
 
 #endif /* CONFIGSTORAGE_H_ */

@@ -5,6 +5,7 @@
 #include "menuList/menuList.h"
 #include "timeSetPage.h"
 #include "lightSetPage.h"
+#include "menuNavPage/menuNavPage.h"
 
 SystemState systemSettings_mainPage_state = {
     .handle_confirm = systemSettingsMainPage_confirm_handler,
@@ -13,7 +14,6 @@ SystemState systemSettings_mainPage_state = {
     .handle_back = systemSettingsMainPage_back_handler,
     .draw = systemSettingsMainPage_draw,
 };
-
 
 
 Menu_Typedef systemSettings_main_menu;
@@ -68,7 +68,7 @@ void systemSettingsMainPage_confirm_handler()
  ***********************************************************************************************************************/
 void systemSettingsMainPage_cancle_handler()
 {
-    systemState_trans_menuNavPage(&g_current_state);
+    systemState_trans_Page(&g_menuNavPage_state);
 }
 /***********************************************************************************************************************
  * @author xu

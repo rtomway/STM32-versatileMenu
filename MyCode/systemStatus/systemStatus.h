@@ -27,6 +27,7 @@ extern SystemState *g_previous_state;
 
 void systemState_init();
 void systemState_rollBackOneStep();
+void systemState_trans_Page(SystemState *current_state);
 void systemState_trans_mainPage(SystemState **current_state);
 void systemState_trans_menuNavPage(SystemState **current_state);
 void systemState_trans_appAlarmPage(SystemState **current_state);

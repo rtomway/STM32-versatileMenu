@@ -1,22 +1,22 @@
 #include "mySpi.h"
 
 static SPI_State spi_state = SPI_STATE_READY;
-static NSS_GPIO_ENTRANCE spi_current_nss;
+static CS_GPIO_ENTRANCE spi_current_cs_pin;
 
 /***********************************************************************************************************************
  * @author xu
  *  * 函数名称：SPI_Transmit
  *  * 功能描述：SPI发送函数
- *  * 输入参数：nss {type}
+ *  * 输入参数：cs_pin {type}
  *  * 输入参数：pData {type}
  *  * 输入参数：size {type}
  *  * 输入参数：mode {type}
  ***********************************************************************************************************************/
-HAL_StatusTypeDef SPI_Transmit(NSS_GPIO_ENTRANCE nss, uint8_t *pData, uint16_t size, SPI_TransferMode mode)
+HAL_StatusTypeDef SPI_Transmit(CS_GPIO_ENTRANCE cs_pin, uint8_t *pData, uint16_t size, SPI_TransferMode mode)
 {
-    SPI_CS_Enable(nss);
+    SPI_CS_Enable(cs_pin);
     HAL_StatusTypeDef status = HAL_OK;
-    spi_current_nss = nss;
+    spi_current_cs_pin = cs_pin;
 
     switch (mode)
     {
@@ -33,7 +33,7 @@ HAL_StatusTypeDef SPI_Transmit(NSS_GPIO_ENTRANCE nss, uint8_t *pData, uint16_t s
 
     if (mode == SPI_MODE_BLOCKING)
     {
-        SPI_CS_Disable(nss);
+        SPI_CS_Disable(cs_pin);
     }
     else
     {
@@ -47,7 +47,7 @@ HAL_StatusTypeDef SPI_Transmit(NSS_GPIO_ENTRANCE nss, uint8_t *pData, uint16_t s
  * @author xu
  *  * 函数名称：SPI_ReadData
  *  * 功能描述：SPI接收函数
- *  * 输入参数：nss {type}
+ *  * 输入参数：cs_pin {type}
  *  * 输入参数：sendCmd {type}
  *  * 输入参数：cmdSize {type}
  *  * 输入参数：recvBuffer {type}
@@ -55,19 +55,19 @@ HAL_StatusTypeDef SPI_Transmit(NSS_GPIO_ENTRANCE nss, uint8_t *pData, uint16_t s
  *  * 输入参数：mode {type}
  *  * 返 回 值：HAL_StatusTypeDef
  ***********************************************************************************************************************/
-HAL_StatusTypeDef SPI_ReadData(NSS_GPIO_ENTRANCE nss, uint8_t *sendCmd, uint8_t cmdSize,
+HAL_StatusTypeDef SPI_ReadData(CS_GPIO_ENTRANCE cs_pin, uint8_t *sendCmd, uint8_t cmdSize,
                                uint8_t *recvBuffer, uint16_t recvSize, SPI_TransferMode mode)
 {
-    SPI_CS_Enable(nss);
+    SPI_CS_Enable(cs_pin);
 
     HAL_StatusTypeDef status;
-    spi_current_nss = nss;
+    spi_current_cs_pin = cs_pin;
 
     // 发送命令
     status = HAL_SPI_Transmit(&hspi1, sendCmd, cmdSize, HAL_MAX_DELAY);
     if (status != HAL_OK)
     {
-        SPI_CS_Disable(nss);
+        SPI_CS_Disable(cs_pin);
         return status;
     }
 
@@ -76,7 +76,7 @@ HAL_StatusTypeDef SPI_ReadData(NSS_GPIO_ENTRANCE nss, uint8_t *sendCmd, uint8_t 
     {
     case SPI_MODE_BLOCKING:
         status = HAL_SPI_Receive(&hspi1, recvBuffer, recvSize, HAL_MAX_DELAY);
-        SPI_CS_Disable(nss);
+        SPI_CS_Disable(cs_pin);
         break;
     case SPI_MODE_INTERRUPT:
         status = HAL_SPI_Receive_IT(&hspi1, recvBuffer, recvSize);
@@ -95,15 +95,15 @@ HAL_StatusTypeDef SPI_ReadData(NSS_GPIO_ENTRANCE nss, uint8_t *sendCmd, uint8_t 
  * @author xu
  *  * 函数名称：SPI_Transmit_DMA
  *  * 功能描述：SPI DMA发送函数
- *  * 输入参数：nss {type}
+ *  * 输入参数：cs_pin {type}
  *  * 输入参数：pData {type}
  *  * 输入参数：size {type}
  *  * 返 回 值：HAL_StatusTypeDef
  ***********************************************************************************************************************/
-HAL_StatusTypeDef SPI_Transmit_DMA(NSS_GPIO_ENTRANCE nss, uint8_t *pData, uint16_t size)
+HAL_StatusTypeDef SPI_Transmit_DMA(CS_GPIO_ENTRANCE cs_pin, uint8_t *pData, uint16_t size)
 {
-    SPI_CS_Enable(nss);
-    spi_current_nss = nss;
+    SPI_CS_Enable(cs_pin);
+    spi_current_cs_pin = cs_pin;
     spi_state = SPI_STATE_BUSY;
     return HAL_SPI_Transmit_DMA(&hspi1, pData, size);
 }
@@ -112,23 +112,23 @@ HAL_StatusTypeDef SPI_Transmit_DMA(NSS_GPIO_ENTRANCE nss, uint8_t *pData, uint16
  * @author xu
  *  * 函数名称：SPI_Receive_DMA
  *  * 功能描述：SPI DMA接收函数
- *  * 输入参数：nss {type}
+ *  * 输入参数：cs_pin {type}
  *  * 输入参数：sendCmd {type}
  *  * 输入参数：cmdSize {type}
  *  * 输入参数：recvBuffer {type}
  *  * 输入参数：recvSize {type}
  *  * 返 回 值：HAL_StatusTypeDef
  ***********************************************************************************************************************/
-HAL_StatusTypeDef SPI_Receive_DMA(NSS_GPIO_ENTRANCE nss, uint8_t *sendCmd, uint8_t cmdSize,
+HAL_StatusTypeDef SPI_Receive_DMA(CS_GPIO_ENTRANCE cs_pin, uint8_t *sendCmd, uint8_t cmdSize,
                                   uint8_t *recvBuffer, uint16_t recvSize)
 {
-    SPI_CS_Enable(nss);
-    spi_current_nss = nss;
+    SPI_CS_Enable(cs_pin);
+    spi_current_cs_pin = cs_pin;
 
     HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi1, sendCmd, cmdSize, HAL_MAX_DELAY);
     if (status != HAL_OK)
     {
-        SPI_CS_Disable(nss);
+        SPI_CS_Disable(cs_pin);
         return status;
     }
 
@@ -154,22 +154,22 @@ SPI_State SPI_GetState(void)
  * @author xu
  *  * 函数名称：SPI_CS_Enable
  *  * 功能描述：SPI片选使能函数
- *  * 输入参数：nss {type}
+ *  * 输入参数：cs_pin {type}
  ***********************************************************************************************************************/
-void SPI_CS_Enable(NSS_GPIO_ENTRANCE nss)
+void SPI_CS_Enable(CS_GPIO_ENTRANCE cs_pin)
 {
-    HAL_GPIO_WritePin(nss.GPIO_Port, nss.GPIO_Pin, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(cs_pin.GPIO_Port, cs_pin.GPIO_Pin, GPIO_PIN_RESET);
 }
 
 /***********************************************************************************************************************
  * @author xu
  *  * 函数名称：SPI_CS_Disable
  *  * 功能描述：SPI片选失能函数
- *  * 输入参数：nss {type}
+ *  * 输入参数：cs_pin {type}
  ***********************************************************************************************************************/
-void SPI_CS_Disable(NSS_GPIO_ENTRANCE nss)
+void SPI_CS_Disable(CS_GPIO_ENTRANCE cs_pin)
 {
-    HAL_GPIO_WritePin(nss.GPIO_Port, nss.GPIO_Pin, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(cs_pin.GPIO_Port, cs_pin.GPIO_Pin, GPIO_PIN_SET);
 }
 
 /***********************************************************************************************************************
@@ -182,7 +182,7 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
     if (hspi->Instance == hspi1.Instance)
     {
-        SPI_CS_Disable(spi_current_nss);
+        SPI_CS_Disable(spi_current_cs_pin);
 
         /* 更新状态 */
         spi_state = SPI_STATE_READY;
@@ -199,7 +199,7 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 {
     if (hspi->Instance == hspi1.Instance)
     {
-        SPI_CS_Disable(spi_current_nss);
+        SPI_CS_Disable(spi_current_cs_pin);
         spi_state = SPI_STATE_READY;
     }
 }
@@ -215,7 +215,7 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
     /* 如果使用了全双工模式，可能会用到这个回调 */
     if (hspi->Instance == hspi1.Instance)
     {
-        SPI_CS_Disable(spi_current_nss);
+        SPI_CS_Disable(spi_current_cs_pin);
         spi_state = SPI_STATE_READY;
     }
 }

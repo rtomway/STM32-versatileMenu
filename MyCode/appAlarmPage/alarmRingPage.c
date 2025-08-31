@@ -3,6 +3,7 @@
 #include "mainPage/mainPage.h"
 #include "stdio.h"
 #include "rtc.h"
+#include "beep.h"
 
 // 字体设置
 #define TIME_FONT u8g2_font_logisoso26_tn
@@ -71,6 +72,7 @@ void alarmRingPage_draw()
  ***********************************************************************************************************************/
 void alarmRingPage_confirm_handler()
 {
+    beep_off();
     systemState_rollBackOneStep();
     alarm_transPage(&alarm_mainPage_state);
 }
@@ -82,6 +84,7 @@ void alarmRingPage_confirm_handler()
  ***********************************************************************************************************************/
 void alarmRingPage_cancle_handler()
 {
+    beep_off();
     systemState_rollBackOneStep();
     alarm_transPage(&alarm_mainPage_state);
 }
@@ -93,6 +96,7 @@ void alarmRingPage_cancle_handler()
  ***********************************************************************************************************************/
 void alarmRingPage_next_handler()
 {
+    beep_off();
     systemState_rollBackOneStep();
     alarm_transPage(&alarm_mainPage_state);
 }
@@ -104,6 +108,7 @@ void alarmRingPage_next_handler()
  ***********************************************************************************************************************/
 void alarmRingPage_back_handler()
 {
+    beep_off();
     systemState_rollBackOneStep();
     alarm_transPage(&alarm_mainPage_state);
 }

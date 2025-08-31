@@ -5,6 +5,7 @@
 #include "myU8g2/myU8g2.h"
 #include "rtc.h"
 #include "stdio.h"
+#include "menuNavPage/menuNavPage.h"
 
 //oled屏幕
 #define OLED_HEIGHT 64
@@ -105,7 +106,7 @@ void mainPage_draw()
  *******************************************************************************/
 void mainPage_confirm_handler()
 {
-    systemState_trans_menuNavPage(&g_current_state);
+    systemState_trans_Page(&g_menuNavPage_state);
 }
 
 /******************************************************************************
@@ -115,7 +116,7 @@ void mainPage_confirm_handler()
  *******************************************************************************/
 void mainPage_cancle_handler()
 {
-    systemState_trans_menuNavPage(&g_current_state);
+    systemState_trans_Page(&g_menuNavPage_state);
 }
 
 /******************************************************************************
@@ -125,7 +126,7 @@ void mainPage_cancle_handler()
  *******************************************************************************/
 void mainPage_next_handler()
 {
-    systemState_trans_menuNavPage(&g_current_state);
+    systemState_trans_Page(&g_menuNavPage_state);
 }
 
 /******************************************************************************
@@ -135,7 +136,7 @@ void mainPage_next_handler()
  *******************************************************************************/
 void mainPage_back_handler()
 {
-    systemState_trans_menuNavPage(&g_current_state);
+    systemState_trans_Page(&g_menuNavPage_state);
 }
 
 

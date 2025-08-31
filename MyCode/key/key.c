@@ -13,17 +13,15 @@
 #define KEY_CANCEL_Pin GPIO_PIN_2
 
 #define KEY_GPIO_Port_2 GPIOB
-#define KEY_NEXT_Pin GPIO_PIN_13
-#define KEY_BACK_Pin GPIO_PIN_14
-
+#define KEY_NEXT_Pin GPIO_PIN_10
+#define KEY_BACK_Pin GPIO_PIN_1
 
 static const Key_TypeDef keys[] =
-{
-    {KEY_GPIO_Port_1, KEY_CONFIRM_Pin},
-    {KEY_GPIO_Port_1, KEY_CANCEL_Pin},
-    {KEY_GPIO_Port_2, KEY_NEXT_Pin},
-    {KEY_GPIO_Port_2, KEY_BACK_Pin}
-};
+    {
+        {KEY_GPIO_Port_1, KEY_CONFIRM_Pin},
+        {KEY_GPIO_Port_1, KEY_CANCEL_Pin},
+        {KEY_GPIO_Port_2, KEY_NEXT_Pin},
+        {KEY_GPIO_Port_2, KEY_BACK_Pin}};
 
 QueueHandle_t xKeyQueue = NULL;
 // 按键状态

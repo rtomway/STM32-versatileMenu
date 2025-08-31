@@ -14,7 +14,7 @@
 #define W25Q64_READ_STATUS 0x05
 #define W25Q64_WRITE_STATUS_ENABLE 0x50
 
-static NSS_GPIO_ENTRANCE w25qxx_nss={GPIOB,GPIO_PIN_0};
+static CS_GPIO_ENTRANCE w25qxx_nss={GPIOB,GPIO_PIN_0};
 static  ConfigStorage currentStorage;
 static volatile uint8_t isBusy = 0;
 
@@ -26,14 +26,16 @@ static SemaphoreHandle_t xSPIMutex = NULL;
  *  * 功能描述：配置存储器初始化
  *  * 输入参数：spi_nss {type}
  ***********************************************************************************************************************/
-void ConfigStorage_Init()
+void configStorage_init()
 {
     if (xSPIMutex == NULL)
     {
         xSPIMutex = xSemaphoreCreateMutex();
     }
     memset((void *)&currentStorage, 0, sizeof(currentStorage));
-    ConfigStorage_Load();
+    currentStorage.crc = 0xFFFFFFFF;
+    currentStorage.isInitSuccess = 0;
+    configStorage_load();
 }
 
 /***********************************************************************************************************************
@@ -42,8 +44,12 @@ void ConfigStorage_Init()
  *  * 功能描述：获取配置数据
  *  * 返 回 值：Config*
  ***********************************************************************************************************************/
-Config *ConfigStorage_GetConfig(void)
+Config *configStorage_getConfig(void)
 {
+    if (currentStorage.isInitSuccess == 0) 
+    {
+        return NULL;
+    }
     return &currentStorage.config;
 }
 /***********************************************************************************************************************
@@ -52,15 +58,15 @@ Config *ConfigStorage_GetConfig(void)
  *  * 功能描述：检测W25Q64状态寄存器
  *  * 返 回 值：uint8_t
  ***********************************************************************************************************************/
-uint8_t W25Q64_ReadStatus(void)
+uint8_t w25Q64_readStatus(void)
 {
     uint8_t status;
     uint8_t cmd = 0x05;
 
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_RESET);
+    SPI_CS_Enable(w25qxx_nss);
     HAL_SPI_Transmit(&hspi1, &cmd, 1, 100);
     HAL_SPI_Receive(&hspi1, &status, 1, 100);
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_SET);
+    SPI_CS_Disable(w25qxx_nss);
 
     return status;
 }
@@ -70,9 +76,10 @@ uint8_t W25Q64_ReadStatus(void)
  *  * 函数名称：W25Q64_WaitBusy
  *  * 功能描述：检测W25Q64状态寄存器，等待BUSY位清零
  ***********************************************************************************************************************/
-static void W25Q64_WaitBusy(void)
+void W25Q64_WaitBusy(void)
 {
-    while (W25Q64_ReadStatus() & 0x01);
+    while (w25Q64_readStatus() & 0x01)
+        ;
 }
 
 /***********************************************************************************************************************
@@ -81,16 +88,14 @@ static void W25Q64_WaitBusy(void)
  *  * 功能描述：从存储器中加载配置数据
  *  * 返 回 值：ConfigStatus
  ***********************************************************************************************************************/
-ConfigStatus ConfigStorage_Load(void)
+ConfigStatus configStorage_load(void)
 {
     taskENTER_CRITICAL();
-
     if (xSemaphoreTake(xSPIMutex, pdMS_TO_TICKS(100)) != pdTRUE)
     {
         taskEXIT_CRITICAL();
         return CONFIG_BUSY;
     }
-
     isBusy = 1;
 
     uint8_t readCmd[4] = {
@@ -100,10 +105,11 @@ ConfigStatus ConfigStorage_Load(void)
         CONFIG_STORAGE_ADDR & 0xFF};
 
     ConfigStorage tempStorage;
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_RESET);
+
+    SPI_CS_Enable(w25qxx_nss);
     HAL_SPI_Transmit(&hspi1, readCmd, 4, 100);
     HAL_SPI_Receive(&hspi1, (uint8_t *)&tempStorage, sizeof(ConfigStorage), 100);
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_SET);
+    SPI_CS_Disable(w25qxx_nss);
 
     // 计算CRC并验证
     uint32_t calculatedCrc = HAL_CRC_Calculate(&hcrc,(uint32_t *)&tempStorage.config,sizeof(Config) / sizeof(uint32_t));
@@ -117,11 +123,12 @@ ConfigStatus ConfigStorage_Load(void)
 
     // CRC 验证通过
     memcpy(&currentStorage, &tempStorage, sizeof(ConfigStorage));
+    currentStorage.isInitSuccess = 1;
 
     isBusy = 0;
     xSemaphoreGive(xSPIMutex);
-
     taskEXIT_CRITICAL();
+
     return CONFIG_OK;
 }
 
@@ -131,7 +138,7 @@ ConfigStatus ConfigStorage_Load(void)
  *  * 功能描述：保存配置数据到存储器
  *  * 返 回 值：ConfigStatus
  ***********************************************************************************************************************/
-ConfigStatus ConfigStorage_Save(void)
+ConfigStatus configStorage_save(void)
 {
 
    taskENTER_CRITICAL();
@@ -154,14 +161,14 @@ ConfigStatus ConfigStorage_Save(void)
         CONFIG_STORAGE_ADDR & 0xFF};
 
     // 写使能
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_RESET);
+    SPI_CS_Enable(w25qxx_nss);
     HAL_SPI_Transmit(&hspi1, (uint8_t[]){W25Q64_WRITE_ENABLE}, 1, 100);
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_SET);
+    SPI_CS_Disable(w25qxx_nss);
 
     // 发送擦除命令
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_RESET);
+    SPI_CS_Enable(w25qxx_nss);
     HAL_SPI_Transmit(&hspi1, sectorEraseCmd, 4, 100);
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_SET);
+    SPI_CS_Disable(w25qxx_nss);
 
     W25Q64_WaitBusy();
 
@@ -172,15 +179,15 @@ ConfigStatus ConfigStorage_Save(void)
         CONFIG_STORAGE_ADDR & 0xFF};
 
     // 再次写使能
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_RESET);
+    SPI_CS_Enable(w25qxx_nss);
     HAL_SPI_Transmit(&hspi1, (uint8_t[]){W25Q64_WRITE_ENABLE}, 1, 100);
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_SET);
+    SPI_CS_Disable(w25qxx_nss);
 
     // 发送数据
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_RESET);
+    SPI_CS_Enable(w25qxx_nss);
     HAL_SPI_Transmit(&hspi1, pageProgramCmd, 4, 100);
     HAL_SPI_Transmit(&hspi1, (uint8_t *)&currentStorage, sizeof(currentStorage), 100);
-    HAL_GPIO_WritePin(w25qxx_nss.GPIO_Port, w25qxx_nss.GPIO_Pin, GPIO_PIN_SET);
+    SPI_CS_Disable(w25qxx_nss);
 
     // 等待写入完成
     W25Q64_WaitBusy();

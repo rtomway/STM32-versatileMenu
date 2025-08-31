@@ -34,6 +34,7 @@
 
 #include "appAlarmPage/alarmRingPage.h"
 #include "appAlarmPage/appAlarmPage.h"
+#include "appAlarmPage/beep.h"
 
 /* USER CODE END Includes */
 
@@ -135,8 +136,9 @@ void StartDefaultTask(void *argument)
     {
       if (notif_value & (1 << 0))
       {
+        beep_on();
         alarm_transPage(&alarm_ringPage_state);
-        systemState_trans_appAlarmPage(&g_current_state);
+        systemState_trans_Page(&g_appAlarmPage_state);
         g_current_state->draw(); // 立即刷新界面
       }
     }
