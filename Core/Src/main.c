@@ -24,12 +24,17 @@
 #include "i2c.h"
 #include "rtc.h"
 #include "spi.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "mySpi/mySpi.h"
 #include "configStorage/configStorage.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdarg.h>
+#include "myUsart/uart.h"
 
 /* USER CODE END Includes */
 
@@ -100,17 +105,9 @@ int main(void)
   MX_RTC_Init();
   MX_SPI1_Init();
   MX_CRC_Init();
-  MX_SPI2_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  /*  uint8_t recv_buf[2] = {0};
-   uint8_t send_data[4] = {0x90, 0x00, 0x00, 0x00};
-
-
-   NSS_GPIO_ENTRANCE w25Q64_nss_port = {GPIOB, GPIO_PIN_0};
-
-   HAL_StatusTypeDef status = SPI_ReadData(w25Q64_nss_port, send_data, 4, recv_buf, 2, SPI_MODE_BLOCKING);
-     device_id = (recv_buf[0] << 8) | recv_buf[1]; */
   /* USER CODE END 2 */
 
   /* Init scheduler */

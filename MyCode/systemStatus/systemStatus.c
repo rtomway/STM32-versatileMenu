@@ -6,6 +6,7 @@
 #include "systemSettingPage/systemSettingPage.h"
 #include "configStorage/configStorage.h"
 #include "appLightPage/appLightPage.h"
+#include "esp8266/esp8266.h"
 
 
 SystemState *g_current_state = NULL;
@@ -18,7 +19,9 @@ SystemState *g_previous_state=NULL;
 *******************************************************************************/
 void systemState_init()
 {
-   // configStorage_init();
+    esp8266_init();
+    
+    configStorage_init();
 
     myU8g2_Init(&u8g2);
     u8g2_SetFont(&u8g2, u8g2_font_helvB12_tr);

@@ -25,6 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+
 #include "u8g2/u8g2.h"
 #include "myU8g2/myU8g2.h"
 
@@ -81,7 +82,7 @@ void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
   */
 void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN Init */
-    xTaskCreate(keySacnTask, "keyScanTask", 128, NULL, 1, NULL);
+  xTaskCreate(keySacnTask, "keyScanTask", 128, NULL, 1, NULL);
   xTaskCreate(logicTask, "logicTask", 128, NULL, 1, &logicTaskHandle);
 
   /* USER CODE END Init */

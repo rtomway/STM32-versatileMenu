@@ -6,19 +6,23 @@
 #include "rtc.h"
 #include "stdio.h"
 #include "menuNavPage/menuNavPage.h"
+#include "esp8266/esp8266.h"
 
 //oled屏幕
 #define OLED_HEIGHT 64
 #define OLED_WIDTH 128
 
 // 字体设置
-#define TIME_FONT u8g2_font_logisoso26_tn
-#define DATE_FONT u8g2_font_helvB10_tr
-#define WEEK_FONT u8g2_font_helvB10_tr
+#define TIME_FONT u8g2_font_logisoso18_tn
+#define DATE_FONT u8g2_font_helvB08_tr
+#define WEEK_FONT u8g2_font_helvB08_tr
 
 // 显示位置定义
 #define DATE_Y_POS 15
 #define WEEK_Y_POS 60
+
+//天气数据
+WEATHER_DATA weather_data;
 
 SystemState g_mainPage_state =
 {
@@ -41,7 +45,7 @@ typedef struct
 
 TimePosition time_pos = {
     .x = {15, 45, 75, 105}, 
-    .y = 45                 
+    .y = 35                 
 };
 
 /******************************************************************************
@@ -51,7 +55,7 @@ TimePosition time_pos = {
  ******************************************************************************/
 void mainPage_init()
 {
-   
+    weather_data=get_weather_data();
 }
 
 /******************************************************************************
@@ -64,6 +68,7 @@ void mainPage_draw()
 
     char time_str[6]; 
     char date_str[20];
+    char weather_str[32];
     RTC_DateTypeDef current_date;
     RTC_TimeTypeDef current_time;
 
@@ -87,6 +92,18 @@ void mainPage_draw()
     int time_width = u8g2_GetStrWidth(&u8g2, time_str);
     int time_x = (OLED_WIDTH - time_width) / 2;
     u8g2_DrawStr(&u8g2, time_x, time_pos.y, time_str);
+
+    // -------------------- 天气信息 --------------------
+    u8g2_SetFont(&u8g2, DATE_FONT);
+    snprintf(weather_str, sizeof(weather_str), "%s %sC %s%%",
+             weather_data.weather[0] ? weather_data.weather : "--",
+             weather_data.temperature[0] ? weather_data.temperature : "--",
+             weather_data.humidity[0] ? weather_data.humidity : "--");
+
+    int weather_width = u8g2_GetStrWidth(&u8g2, weather_str);
+    int weather_x = (OLED_WIDTH - weather_width) / 2;
+    int weather_y = time_pos.y + 15; // 时间下方 20 像素绘制
+    u8g2_DrawStr(&u8g2, weather_x, weather_y, weather_str);
 
     //星期
     u8g2_SetFont(&u8g2, WEEK_FONT);
