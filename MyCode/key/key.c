@@ -13,8 +13,8 @@
 #define KEY_CANCEL_Pin GPIO_PIN_2
 
 #define KEY_GPIO_Port_2 GPIOB
-#define KEY_NEXT_Pin GPIO_PIN_10
-#define KEY_BACK_Pin GPIO_PIN_1
+#define KEY_NEXT_Pin GPIO_PIN_13
+#define KEY_BACK_Pin GPIO_PIN_14
 
 static const Key_TypeDef keys[] =
     {
